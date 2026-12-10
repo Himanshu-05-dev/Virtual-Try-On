@@ -1,0 +1,32 @@
+{
+  "name": "virtual-try-on",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "packages/*",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently --names \"client,api,worker\" --prefix-colors \"cyan,green,yellow\" \"npm --workspace=client run dev\" \"npm --workspace=server run dev:api\" \"npm --workspace=server run dev:worker\"",
+    "build": "npm --workspace=packages/shared run build && npm --workspace=server run build && npm --workspace=client run build",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm --workspace=server run test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.22.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.19",
+    "globals": "^17.14.0",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.1"
+  }
+}
