@@ -3,8 +3,35 @@ import { logger } from './logger.js';
 
 const HEALTH_TIMEOUT_MS = 3000;
 
-export function createSupabaseAdmin(url: string, serviceRoleKey: string): SupabaseClient {
-  return createClient(url, serviceRoleKey, {
+export function createSupabaseAdmin(url: string, secretKey: string): SupabaseClient {
+  return createClient(url, secretKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+  });
+}
+
+export function createSupabaseAuthClient(url: string, publishableKey: string): SupabaseClient {
+  return createClient(url, publishableKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+  });
+}
+
+export function createSupabaseUserClient(
+  url: string,
+  publishableKey: string,
+  accessToken: string,
+): SupabaseClient {
+  return createClient(url, publishableKey, {
+    global: {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    },
     auth: {
       autoRefreshToken: false,
       persistSession: false,

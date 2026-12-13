@@ -2,17 +2,45 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express, { type Express } from 'express';
 import cors from 'cors';
-import type { HealthResponse } from '@tryon/shared';
+import { z } from 'zod';
+import type { HealthResponse, MeResponse } from '@tryon/shared';
 import { getConfig } from './config.js';
 import { logger } from './lib/logger.js';
 import { checkRedisHealth, createHealthRedisClient } from './lib/redis.js';
-import { checkDbHealth, createSupabaseAdmin } from './lib/supabase.js';
+import {
+  checkDbHealth,
+  createSupabaseAdmin,
+  createSupabaseAuthClient,
+  createSupabaseUserClient,
+} from './lib/supabase.js';
+import {
+  createAuthRateLimiter,
+  createRequireUser,
+  createSupabaseTokenVerifier,
+  type TokenVerifier,
+} from './middleware/auth.js';
+import {
+  acceptConsent,
+  createSupabaseProfileClient,
+  ensureProfile,
+  hasValidConsent,
+  type ProfileClient,
+} from './modules/users/index.js';
 
 export interface ApiDependencies {
   clientOrigin: string;
   checkRedis: () => Promise<boolean>;
   checkDb: () => Promise<boolean>;
+  verifyToken: TokenVerifier;
+  createProfileClient: (accessToken: string) => ProfileClient;
+  requiredPolicyVersion: string;
+  enableRateLimit?: boolean;
 }
+
+const acceptConsentBodySchema = z.object({
+  accepted: z.literal(true),
+  policyVersion: z.string().min(1),
+});
 
 export function createApp(deps: ApiDependencies): Express {
   const app = express();
@@ -25,6 +53,9 @@ export function createApp(deps: ApiDependencies): Express {
   );
   app.use(express.json());
 
+  const requireUser = createRequireUser(deps.verifyToken);
+  const authRateLimiter = createAuthRateLimiter();
+
   app.get('/api/health', async (_req, res) => {
     const [redis, db] = await Promise.all([
       deps.checkRedis().catch(() => false),
@@ -35,18 +66,100 @@ export function createApp(deps: ApiDependencies): Express {
     res.status(ok ? 200 : 503).json(body);
   });
 
+  if (deps.enableRateLimit !== false) {
+    app.use('/api/me', authRateLimiter);
+  }
+
+  // Exempt from requireConsent so users can inspect consent status and accept consent.
+  app.get('/api/me', requireUser, async (req, res) => {
+    if (!req.user || !req.accessToken) {
+      res.status(401).json({ error: 'Unauthorized' });
+      return;
+    }
+
+    try {
+      const profileClient = deps.createProfileClient(req.accessToken);
+      const profile = await ensureProfile(profileClient, req.user.id);
+      const consentRequired = !hasValidConsent(profile, deps.requiredPolicyVersion);
+
+      const body: MeResponse = {
+        user: req.user,
+        profile,
+        consentRequired,
+        requiredPolicyVersion: deps.requiredPolicyVersion,
+      };
+      res.status(200).json(body);
+    } catch (err) {
+      logger.error(
+        { userId: req.user.id, err: err instanceof Error ? err.message : 'unknown' },
+        'Failed to fetch /api/me',
+      );
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/me/consent', requireUser, async (req, res) => {
+    if (!req.user || !req.accessToken) {
+      res.status(401).json({ error: 'Unauthorized' });
+      return;
+    }
+
+    const parsed = acceptConsentBodySchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid consent payload' });
+      return;
+    }
+
+    if (parsed.data.policyVersion !== deps.requiredPolicyVersion) {
+      res.status(400).json({
+        error: 'Consent policy version mismatch',
+        requiredPolicyVersion: deps.requiredPolicyVersion,
+      });
+      return;
+    }
+
+    try {
+      const profileClient = deps.createProfileClient(req.accessToken);
+      const profile = await acceptConsent(profileClient, req.user.id, deps.requiredPolicyVersion);
+
+      const body: MeResponse = {
+        user: req.user,
+        profile,
+        consentRequired: false,
+        requiredPolicyVersion: deps.requiredPolicyVersion,
+      };
+      res.status(200).json(body);
+    } catch (err) {
+      logger.error(
+        { userId: req.user.id, err: err instanceof Error ? err.message : 'unknown' },
+        'Failed to save consent',
+      );
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
   return app;
 }
 
 async function main(): Promise<void> {
   const config = getConfig();
   const redisClient = createHealthRedisClient(config.REDIS_URL);
-  const supabaseAdmin = createSupabaseAdmin(config.SUPABASE_URL, config.SUPABASE_SERVICE_ROLE_KEY);
+  const supabaseAdmin = createSupabaseAdmin(config.SUPABASE_URL, config.SUPABASE_SECRET_KEY);
+  const supabaseAuthClient = createSupabaseAuthClient(
+    config.SUPABASE_URL,
+    config.SUPABASE_PUBLISHABLE_KEY,
+  );
 
   const app = createApp({
     clientOrigin: config.CLIENT_ORIGIN,
     checkRedis: () => checkRedisHealth(redisClient),
     checkDb: () => checkDbHealth(supabaseAdmin),
+    verifyToken: createSupabaseTokenVerifier(supabaseAuthClient.auth),
+    createProfileClient: (accessToken) =>
+      createSupabaseProfileClient(
+        createSupabaseUserClient(config.SUPABASE_URL, config.SUPABASE_PUBLISHABLE_KEY, accessToken),
+      ),
+    requiredPolicyVersion: config.CONSENT_POLICY_VERSION,
   });
 
   const server = app.listen(config.PORT, () => {

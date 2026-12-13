@@ -2,46 +2,82 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import { z } from 'zod';
+import { DEFAULT_CONSENT_POLICY_VERSION } from '@tryon/shared';
 
 const emptyToUndefined = (val: unknown): unknown =>
   typeof val === 'string' && val.trim() === '' ? undefined : val;
 
-const envSchema = z.object({
-  // Required in Phase 0A
-  PORT: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).max(65535)),
-  CLIENT_ORIGIN: z.preprocess(emptyToUndefined, z.string().url()),
-  SUPABASE_URL: z.preprocess(emptyToUndefined, z.string().url()),
-  SUPABASE_ANON_KEY: z.preprocess(emptyToUndefined, z.string().min(1)),
-  SUPABASE_SERVICE_ROLE_KEY: z.preprocess(emptyToUndefined, z.string().min(1)),
-  REDIS_URL: z.preprocess(
-    emptyToUndefined,
-    z
-      .string()
-      .min(1)
-      .refine((v) => v.startsWith('redis://') || v.startsWith('rediss://'), {
-        message: 'REDIS_URL must start with redis:// or rediss://',
-      }),
-  ),
+const optionalNonEmptyString = z.preprocess(emptyToUndefined, z.string().min(1).optional());
 
-  // Optional with defaults
-  NODE_ENV: z.preprocess(
-    emptyToUndefined,
-    z.enum(['development', 'test', 'production']).default('development'),
-  ),
-  TRYON_PROVIDER: z.preprocess(
-    emptyToUndefined,
-    z.enum(['mock', 'huggingface', 'replicate']).default('mock'),
-  ),
-  HF_SPACE_ID: z.preprocess(emptyToUndefined, z.string().min(1).default('yisol/IDM-VTON')),
-  REPLICATE_API_TOKEN: z.preprocess(emptyToUndefined, z.string().optional()),
-  DAILY_TRYON_LIMIT: z.preprocess(emptyToUndefined, z.coerce.number().int().positive().default(10)),
-  MAX_CLOTHING_ITEMS_PER_OUTFIT: z.preprocess(
-    emptyToUndefined,
-    z.coerce.number().int().positive().default(3),
-  ),
-});
+const envSchema = z
+  .object({
+    // Required in Phase 0A / 0B
+    PORT: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).max(65535)),
+    CLIENT_ORIGIN: z.preprocess(emptyToUndefined, z.string().url()),
+    SUPABASE_URL: z.preprocess(emptyToUndefined, z.string().url()),
+    // Current Supabase key names (Publishable / Secret) with fallback to legacy anon / service_role
+    SUPABASE_PUBLISHABLE_KEY: optionalNonEmptyString,
+    SUPABASE_ANON_KEY: optionalNonEmptyString,
+    SUPABASE_SECRET_KEY: optionalNonEmptyString,
+    SUPABASE_SERVICE_ROLE_KEY: optionalNonEmptyString,
+    REDIS_URL: z.preprocess(
+      emptyToUndefined,
+      z
+        .string()
+        .min(1)
+        .refine((v) => v.startsWith('redis://') || v.startsWith('rediss://'), {
+          message: 'REDIS_URL must start with redis:// or rediss://',
+        }),
+    ),
 
-export type AppConfig = z.infer<typeof envSchema>;
+    // Optional with defaults
+    NODE_ENV: z.preprocess(
+      emptyToUndefined,
+      z.enum(['development', 'test', 'production']).default('development'),
+    ),
+    TRYON_PROVIDER: z.preprocess(
+      emptyToUndefined,
+      z.enum(['mock', 'huggingface', 'replicate']).default('mock'),
+    ),
+    HF_SPACE_ID: z.preprocess(emptyToUndefined, z.string().min(1).default('yisol/IDM-VTON')),
+    REPLICATE_API_TOKEN: z.preprocess(emptyToUndefined, z.string().optional()),
+    DAILY_TRYON_LIMIT: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().positive().default(10),
+    ),
+    MAX_CLOTHING_ITEMS_PER_OUTFIT: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().positive().default(3),
+    ),
+    CONSENT_POLICY_VERSION: z.preprocess(
+      emptyToUndefined,
+      z.string().min(1).default(DEFAULT_CONSENT_POLICY_VERSION),
+    ),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.SUPABASE_PUBLISHABLE_KEY && !data.SUPABASE_ANON_KEY) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['SUPABASE_PUBLISHABLE_KEY'],
+        message: 'Required (provide SUPABASE_PUBLISHABLE_KEY or legacy SUPABASE_ANON_KEY)',
+      });
+    }
+    if (!data.SUPABASE_SECRET_KEY && !data.SUPABASE_SERVICE_ROLE_KEY) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['SUPABASE_SECRET_KEY'],
+        message: 'Required (provide SUPABASE_SECRET_KEY or legacy SUPABASE_SERVICE_ROLE_KEY)',
+      });
+    }
+  });
+
+export type AppConfig = Omit<
+  z.infer<typeof envSchema>,
+  'SUPABASE_PUBLISHABLE_KEY' | 'SUPABASE_SECRET_KEY'
+> & {
+  SUPABASE_PUBLISHABLE_KEY: string;
+  SUPABASE_SECRET_KEY: string;
+};
 
 export function parseConfig(env: Record<string, string | undefined>): AppConfig {
   const result = envSchema.safeParse(env);
@@ -51,7 +87,12 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
       .join('; ');
     throw new Error(`Invalid environment configuration: ${issues}`);
   }
-  return result.data;
+  const parsed = result.data;
+  return {
+    ...parsed,
+    SUPABASE_PUBLISHABLE_KEY: (parsed.SUPABASE_PUBLISHABLE_KEY ?? parsed.SUPABASE_ANON_KEY)!,
+    SUPABASE_SECRET_KEY: (parsed.SUPABASE_SECRET_KEY ?? parsed.SUPABASE_SERVICE_ROLE_KEY)!,
+  };
 }
 
 let cachedConfig: AppConfig | null = null;
