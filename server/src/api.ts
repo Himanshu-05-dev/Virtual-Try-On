@@ -20,7 +20,15 @@ import {
   type TokenVerifier,
 } from './middleware/auth.js';
 import {
+  createAvatarRouter,
+  createSupabaseAvatarClient,
+  loadAvatarManifest,
+  type AvatarClient,
+  type AvatarManifest,
+} from './modules/avatar/index.js';
+import {
   acceptConsent,
+  createRequireConsent,
   createSupabaseProfileClient,
   ensureProfile,
   hasValidConsent,
@@ -33,6 +41,8 @@ export interface ApiDependencies {
   checkDb: () => Promise<boolean>;
   verifyToken: TokenVerifier;
   createProfileClient: (accessToken: string) => ProfileClient;
+  createAvatarClient: (accessToken: string) => AvatarClient;
+  avatarManifest: AvatarManifest;
   requiredPolicyVersion: string;
   enableRateLimit?: boolean;
 }
@@ -54,6 +64,10 @@ export function createApp(deps: ApiDependencies): Express {
   app.use(express.json());
 
   const requireUser = createRequireUser(deps.verifyToken);
+  const requireConsent = createRequireConsent({
+    createProfileClient: deps.createProfileClient,
+    requiredPolicyVersion: deps.requiredPolicyVersion,
+  });
   const authRateLimiter = createAuthRateLimiter();
 
   app.get('/api/health', async (_req, res) => {
@@ -138,11 +152,23 @@ export function createApp(deps: ApiDependencies): Express {
     }
   });
 
+  app.use(
+    '/api/avatars',
+    requireUser,
+    requireConsent,
+    createAvatarRouter({
+      manifest: deps.avatarManifest,
+      createAvatarClient: deps.createAvatarClient,
+      enableRateLimit: deps.enableRateLimit,
+    }),
+  );
+
   return app;
 }
 
 async function main(): Promise<void> {
   const config = getConfig();
+  const avatarManifest = loadAvatarManifest();
   const redisClient = createHealthRedisClient(config.REDIS_URL);
   const supabaseAdmin = createSupabaseAdmin(config.SUPABASE_URL, config.SUPABASE_SECRET_KEY);
   const supabaseAuthClient = createSupabaseAuthClient(
@@ -159,11 +185,19 @@ async function main(): Promise<void> {
       createSupabaseProfileClient(
         createSupabaseUserClient(config.SUPABASE_URL, config.SUPABASE_PUBLISHABLE_KEY, accessToken),
       ),
+    createAvatarClient: (accessToken) =>
+      createSupabaseAvatarClient(
+        createSupabaseUserClient(config.SUPABASE_URL, config.SUPABASE_PUBLISHABLE_KEY, accessToken),
+      ),
+    avatarManifest,
     requiredPolicyVersion: config.CONSENT_POLICY_VERSION,
   });
 
   const server = app.listen(config.PORT, () => {
-    logger.info({ port: config.PORT }, 'API server started');
+    logger.info(
+      { port: config.PORT, avatarAssets: avatarManifest.assets.length },
+      'API server started',
+    );
   });
 
   const shutdown = async (signal: string): Promise<void> => {

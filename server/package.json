@@ -9,6 +9,7 @@
     "build": "tsc",
     "start:api": "node dist/api.js",
     "start:worker": "node dist/worker.js",
+    "assets:sync": "tsx src/scripts/sync-avatar-assets.ts",
     "test": "vitest run"
   },
   "dependencies": {
@@ -21,6 +22,7 @@
     "express-rate-limit": "8.7.6",
     "ioredis": "^5.5.0",
     "pino": "^9.6.0",
+    "sharp": "0.35.6",
     "zod": "^3.24.2"
   },
   "devDependencies": {

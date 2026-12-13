@@ -1,0 +1,372 @@
+{
+  "version": 1,
+  "defaults": {
+    "gender": "female",
+    "bodyType": "average",
+    "skinTone": "tone3",
+    "hairStyle": "hair1",
+    "hairColor": "black"
+  },
+  "options": {
+    "genders": [
+      { "value": "female", "label": "Female" },
+      { "value": "male", "label": "Male" }
+    ],
+    "bodyTypes": [
+      { "value": "slim", "label": "Slim" },
+      { "value": "average", "label": "Average" },
+      { "value": "heavy", "label": "Heavy" }
+    ],
+    "skinTones": [
+      { "value": "tone1", "label": "Fair", "swatchColor": "#F3D2C1" },
+      { "value": "tone3", "label": "Wheatish", "swatchColor": "#C68B59" },
+      { "value": "tone5", "label": "Deep", "swatchColor": "#6F432A" }
+    ],
+    "hairStyles": [{ "value": "hair1", "label": "Default" }],
+    "hairColors": [{ "value": "black", "label": "Black", "swatchColor": "#1C1917" }]
+  },
+  "assets": [
+    {
+      "key": "f_slim_tone1_hair1",
+      "gender": "female",
+      "bodyType": "slim",
+      "skinTone": "tone1",
+      "hairStyle": "hair1",
+      "hairColor": "black",
+      "file": "f_slim_tone1_hair1.png",
+      "isPlaceholder": false,
+      "earsVisible": true,
+      "anchorsVerified": false,
+      "anchors": {
+        "eyes": { "x": 0.5, "y": 0.12, "width": 0.12, "rotation": 0 },
+        "earL": { "x": 0.43, "y": 0.13, "hangOffset": 0.01 },
+        "earR": { "x": 0.57, "y": 0.13, "hangOffset": 0.01 },
+        "feetL": { "x": 0.44, "y": 0.93, "width": 0.11, "rotation": 0 },
+        "feetR": { "x": 0.56, "y": 0.93, "width": 0.11, "rotation": 0 }
+      }
+    },
+    {
+      "key": "f_slim_tone3_hair1",
+      "gender": "female",
+      "bodyType": "slim",
+      "skinTone": "tone3",
+      "hairStyle": "hair1",
+      "hairColor": "black",
+      "file": "f_slim_tone3_hair1.png",
+      "isPlaceholder": false,
+      "earsVisible": true,
+      "anchorsVerified": false,
+      "anchors": {
+        "eyes": { "x": 0.5, "y": 0.12, "width": 0.12, "rotation": 0 },
+        "earL": { "x": 0.43, "y": 0.13, "hangOffset": 0.01 },
+        "earR": { "x": 0.57, "y": 0.13, "hangOffset": 0.01 },
+        "feetL": { "x": 0.44, "y": 0.93, "width": 0.11, "rotation": 0 },
+        "feetR": { "x": 0.56, "y": 0.93, "width": 0.11, "rotation": 0 }
+      }
+    },
+    {
+      "key": "f_slim_tone5_hair1",
+      "gender": "female",
+      "bodyType": "slim",
+      "skinTone": "tone5",
+      "hairStyle": "hair1",
+      "hairColor": "black",
+      "file": "f_slim_tone5_hair1.png",
+      "isPlaceholder": false,
+      "earsVisible": true,
+      "anchorsVerified": false,
+      "anchors": {
+        "eyes": { "x": 0.5, "y": 0.12, "width": 0.12, "rotation": 0 },
+        "earL": { "x": 0.43, "y": 0.13, "hangOffset": 0.01 },
+        "earR": { "x": 0.57, "y": 0.13, "hangOffset": 0.01 },
+        "feetL": { "x": 0.44, "y": 0.93, "width": 0.11, "rotation": 0 },
+        "feetR": { "x": 0.56, "y": 0.93, "width": 0.11, "rotation": 0 }
+      }
+    },
+    {
+      "key": "f_average_tone1_hair1",
+      "gender": "female",
+      "bodyType": "average",
+      "skinTone": "tone1",
+      "hairStyle": "hair1",
+      "hairColor": "black",
+      "file": "f_average_tone1_hair1.png",
+      "isPlaceholder": false,
+      "earsVisible": true,
+      "anchorsVerified": false,
+      "anchors": {
+        "eyes": { "x": 0.5, "y": 0.12, "width": 0.12, "rotation": 0 },
+        "earL": { "x": 0.43, "y": 0.13, "hangOffset": 0.01 },
+        "earR": { "x": 0.57, "y": 0.13, "hangOffset": 0.01 },
+        "feetL": { "x": 0.44, "y": 0.93, "width": 0.11, "rotation": 0 },
+        "feetR": { "x": 0.56, "y": 0.93, "width": 0.11, "rotation": 0 }
+      }
+    },
+    {
+      "key": "f_average_tone3_hair1",
+      "gender": "female",
+      "bodyType": "average",
+      "skinTone": "tone3",
+      "hairStyle": "hair1",
+      "hairColor": "black",
+      "file": "f_average_tone3_hair1.png",
+      "isPlaceholder": false,
+      "earsVisible": true,
+      "anchorsVerified": false,
+      "anchors": {
+        "eyes": { "x": 0.5, "y": 0.12, "width": 0.12, "rotation": 0 },
+        "earL": { "x": 0.43, "y": 0.13, "hangOffset": 0.01 },
+        "earR": { "x": 0.57, "y": 0.13, "hangOffset": 0.01 },
+        "feetL": { "x": 0.44, "y": 0.93, "width": 0.11, "rotation": 0 },
+        "feetR": { "x": 0.56, "y": 0.93, "width": 0.11, "rotation": 0 }
+      }
+    },
+    {
+      "key": "f_average_tone5_hair1",
+      "gender": "female",
+      "bodyType": "average",
+      "skinTone": "tone5",
+      "hairStyle": "hair1",
+      "hairColor": "black",
+      "file": "f_average_tone5_hair1.png",
+      "isPlaceholder": false,
+      "earsVisible": true,
+      "anchorsVerified": false,
+      "anchors": {
+        "eyes": { "x": 0.5, "y": 0.12, "width": 0.12, "rotation": 0 },
+        "earL": { "x": 0.43, "y": 0.13, "hangOffset": 0.01 },
+        "earR": { "x": 0.57, "y": 0.13, "hangOffset": 0.01 },
+        "feetL": { "x": 0.44, "y": 0.93, "width": 0.11, "rotation": 0 },
+        "feetR": { "x": 0.56, "y": 0.93, "width": 0.11, "rotation": 0 }
+      }
+    },
+    {
+      "key": "f_heavy_tone1_hair1",
+      "gender": "female",
+      "bodyType": "heavy",
+      "skinTone": "tone1",
+      "hairStyle": "hair1",
+      "hairColor": "black",
+      "file": "f_heavy_tone1_hair1.png",
+      "isPlaceholder": false,
+      "earsVisible": true,
+      "anchorsVerified": false,
+      "anchors": {
+        "eyes": { "x": 0.5, "y": 0.12, "width": 0.12, "rotation": 0 },
+        "earL": { "x": 0.43, "y": 0.13, "hangOffset": 0.01 },
+        "earR": { "x": 0.57, "y": 0.13, "hangOffset": 0.01 },
+        "feetL": { "x": 0.44, "y": 0.93, "width": 0.11, "rotation": 0 },
+        "feetR": { "x": 0.56, "y": 0.93, "width": 0.11, "rotation": 0 }
+      }
+    },
+    {
+      "key": "f_heavy_tone3_hair1",
+      "gender": "female",
+      "bodyType": "heavy",
+      "skinTone": "tone3",
+      "hairStyle": "hair1",
+      "hairColor": "black",
+      "file": "f_heavy_tone3_hair1.png",
+      "isPlaceholder": false,
+      "earsVisible": true,
+      "anchorsVerified": false,
+      "anchors": {
+        "eyes": { "x": 0.5, "y": 0.12, "width": 0.12, "rotation": 0 },
+        "earL": { "x": 0.43, "y": 0.13, "hangOffset": 0.01 },
+        "earR": { "x": 0.57, "y": 0.13, "hangOffset": 0.01 },
+        "feetL": { "x": 0.44, "y": 0.93, "width": 0.11, "rotation": 0 },
+        "feetR": { "x": 0.56, "y": 0.93, "width": 0.11, "rotation": 0 }
+      }
+    },
+    {
+      "key": "f_heavy_tone5_hair1",
+      "gender": "female",
+      "bodyType": "heavy",
+      "skinTone": "tone5",
+      "hairStyle": "hair1",
+      "hairColor": "black",
+      "file": "f_heavy_tone5_hair1.png",
+      "isPlaceholder": false,
+      "earsVisible": true,
+      "anchorsVerified": false,
+      "anchors": {
+        "eyes": { "x": 0.5, "y": 0.12, "width": 0.12, "rotation": 0 },
+        "earL": { "x": 0.43, "y": 0.13, "hangOffset": 0.01 },
+        "earR": { "x": 0.57, "y": 0.13, "hangOffset": 0.01 },
+        "feetL": { "x": 0.44, "y": 0.93, "width": 0.11, "rotation": 0 },
+        "feetR": { "x": 0.56, "y": 0.93, "width": 0.11, "rotation": 0 }
+      }
+    },
+    {
+      "key": "m_slim_tone1_hair1",
+      "gender": "male",
+      "bodyType": "slim",
+      "skinTone": "tone1",
+      "hairStyle": "hair1",
+      "hairColor": "black",
+      "file": "m_slim_tone1_hair1.png",
+      "isPlaceholder": false,
+      "earsVisible": true,
+      "anchorsVerified": false,
+      "anchors": {
+        "eyes": { "x": 0.5, "y": 0.12, "width": 0.12, "rotation": 0 },
+        "earL": { "x": 0.43, "y": 0.13, "hangOffset": 0.01 },
+        "earR": { "x": 0.57, "y": 0.13, "hangOffset": 0.01 },
+        "feetL": { "x": 0.44, "y": 0.93, "width": 0.11, "rotation": 0 },
+        "feetR": { "x": 0.56, "y": 0.93, "width": 0.11, "rotation": 0 }
+      }
+    },
+    {
+      "key": "m_slim_tone3_hair1",
+      "gender": "male",
+      "bodyType": "slim",
+      "skinTone": "tone3",
+      "hairStyle": "hair1",
+      "hairColor": "black",
+      "file": "m_slim_tone3_hair1.png",
+      "isPlaceholder": false,
+      "earsVisible": true,
+      "anchorsVerified": false,
+      "anchors": {
+        "eyes": { "x": 0.5, "y": 0.12, "width": 0.12, "rotation": 0 },
+        "earL": { "x": 0.43, "y": 0.13, "hangOffset": 0.01 },
+        "earR": { "x": 0.57, "y": 0.13, "hangOffset": 0.01 },
+        "feetL": { "x": 0.44, "y": 0.93, "width": 0.11, "rotation": 0 },
+        "feetR": { "x": 0.56, "y": 0.93, "width": 0.11, "rotation": 0 }
+      }
+    },
+    {
+      "key": "m_slim_tone5_hair1",
+      "gender": "male",
+      "bodyType": "slim",
+      "skinTone": "tone5",
+      "hairStyle": "hair1",
+      "hairColor": "black",
+      "file": "m_slim_tone5_hair1.png",
+      "isPlaceholder": false,
+      "earsVisible": true,
+      "anchorsVerified": false,
+      "anchors": {
+        "eyes": { "x": 0.5, "y": 0.12, "width": 0.12, "rotation": 0 },
+        "earL": { "x": 0.43, "y": 0.13, "hangOffset": 0.01 },
+        "earR": { "x": 0.57, "y": 0.13, "hangOffset": 0.01 },
+        "feetL": { "x": 0.44, "y": 0.93, "width": 0.11, "rotation": 0 },
+        "feetR": { "x": 0.56, "y": 0.93, "width": 0.11, "rotation": 0 }
+      }
+    },
+    {
+      "key": "m_average_tone1_hair1",
+      "gender": "male",
+      "bodyType": "average",
+      "skinTone": "tone1",
+      "hairStyle": "hair1",
+      "hairColor": "black",
+      "file": "m_average_tone1_hair1.png",
+      "isPlaceholder": false,
+      "earsVisible": true,
+      "anchorsVerified": false,
+      "anchors": {
+        "eyes": { "x": 0.5, "y": 0.12, "width": 0.12, "rotation": 0 },
+        "earL": { "x": 0.43, "y": 0.13, "hangOffset": 0.01 },
+        "earR": { "x": 0.57, "y": 0.13, "hangOffset": 0.01 },
+        "feetL": { "x": 0.44, "y": 0.93, "width": 0.11, "rotation": 0 },
+        "feetR": { "x": 0.56, "y": 0.93, "width": 0.11, "rotation": 0 }
+      }
+    },
+    {
+      "key": "m_average_tone3_hair1",
+      "gender": "male",
+      "bodyType": "average",
+      "skinTone": "tone3",
+      "hairStyle": "hair1",
+      "hairColor": "black",
+      "file": "m_average_tone3_hair1.png",
+      "isPlaceholder": false,
+      "earsVisible": true,
+      "anchorsVerified": false,
+      "anchors": {
+        "eyes": { "x": 0.5, "y": 0.12, "width": 0.12, "rotation": 0 },
+        "earL": { "x": 0.43, "y": 0.13, "hangOffset": 0.01 },
+        "earR": { "x": 0.57, "y": 0.13, "hangOffset": 0.01 },
+        "feetL": { "x": 0.44, "y": 0.93, "width": 0.11, "rotation": 0 },
+        "feetR": { "x": 0.56, "y": 0.93, "width": 0.11, "rotation": 0 }
+      }
+    },
+    {
+      "key": "m_average_tone5_hair1",
+      "gender": "male",
+      "bodyType": "average",
+      "skinTone": "tone5",
+      "hairStyle": "hair1",
+      "hairColor": "black",
+      "file": "m_average_tone5_hair1.png",
+      "isPlaceholder": false,
+      "earsVisible": true,
+      "anchorsVerified": false,
+      "anchors": {
+        "eyes": { "x": 0.5, "y": 0.12, "width": 0.12, "rotation": 0 },
+        "earL": { "x": 0.43, "y": 0.13, "hangOffset": 0.01 },
+        "earR": { "x": 0.57, "y": 0.13, "hangOffset": 0.01 },
+        "feetL": { "x": 0.44, "y": 0.93, "width": 0.11, "rotation": 0 },
+        "feetR": { "x": 0.56, "y": 0.93, "width": 0.11, "rotation": 0 }
+      }
+    },
+    {
+      "key": "m_heavy_tone1_hair1",
+      "gender": "male",
+      "bodyType": "heavy",
+      "skinTone": "tone1",
+      "hairStyle": "hair1",
+      "hairColor": "black",
+      "file": "m_heavy_tone1_hair1.png",
+      "isPlaceholder": false,
+      "earsVisible": true,
+      "anchorsVerified": false,
+      "anchors": {
+        "eyes": { "x": 0.5, "y": 0.12, "width": 0.12, "rotation": 0 },
+        "earL": { "x": 0.43, "y": 0.13, "hangOffset": 0.01 },
+        "earR": { "x": 0.57, "y": 0.13, "hangOffset": 0.01 },
+        "feetL": { "x": 0.44, "y": 0.93, "width": 0.11, "rotation": 0 },
+        "feetR": { "x": 0.56, "y": 0.93, "width": 0.11, "rotation": 0 }
+      }
+    },
+    {
+      "key": "m_heavy_tone3_hair1",
+      "gender": "male",
+      "bodyType": "heavy",
+      "skinTone": "tone3",
+      "hairStyle": "hair1",
+      "hairColor": "black",
+      "file": "m_heavy_tone3_hair1.png",
+      "isPlaceholder": false,
+      "earsVisible": true,
+      "anchorsVerified": false,
+      "anchors": {
+        "eyes": { "x": 0.5, "y": 0.12, "width": 0.12, "rotation": 0 },
+        "earL": { "x": 0.43, "y": 0.13, "hangOffset": 0.01 },
+        "earR": { "x": 0.57, "y": 0.13, "hangOffset": 0.01 },
+        "feetL": { "x": 0.44, "y": 0.93, "width": 0.11, "rotation": 0 },
+        "feetR": { "x": 0.56, "y": 0.93, "width": 0.11, "rotation": 0 }
+      }
+    },
+    {
+      "key": "m_heavy_tone5_hair1",
+      "gender": "male",
+      "bodyType": "heavy",
+      "skinTone": "tone5",
+      "hairStyle": "hair1",
+      "hairColor": "black",
+      "file": "m_heavy_tone5_hair1.png",
+      "isPlaceholder": false,
+      "earsVisible": true,
+      "anchorsVerified": false,
+      "anchors": {
+        "eyes": { "x": 0.5, "y": 0.12, "width": 0.12, "rotation": 0 },
+        "earL": { "x": 0.43, "y": 0.13, "hangOffset": 0.01 },
+        "earR": { "x": 0.57, "y": 0.13, "hangOffset": 0.01 },
+        "feetL": { "x": 0.44, "y": 0.93, "width": 0.11, "rotation": 0 },
+        "feetR": { "x": 0.56, "y": 0.93, "width": 0.11, "rotation": 0 }
+      }
+    }
+  ]
+}

@@ -18,3 +18,7 @@ coverage/
 *.log
 .DS_Store
 Thumbs.db
+
+# Local avatar source PNGs (synced to Supabase avatars-base bucket)
+server/assets/avatars/images/*.png
+server/assets/avatars/images/*.webp

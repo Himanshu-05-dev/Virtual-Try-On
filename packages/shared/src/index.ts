@@ -1,4 +1,5 @@
 export const DEFAULT_CONSENT_POLICY_VERSION = '2026-01';
+export const MAX_AVATARS_PER_USER = 3;
 
 export interface HealthResponse {
   ok: boolean;
@@ -29,3 +30,76 @@ export interface AcceptConsentRequest {
   accepted: true;
   policyVersion: string;
 }
+
+export type AvatarGender = 'male' | 'female';
+export type AvatarFallbackTier = 'exact' | 'default_hair' | 'body_type' | 'gender_default';
+
+export interface CatalogOption {
+  value: string;
+  label: string;
+  swatchColor?: string;
+}
+
+export interface AvatarCatalog {
+  genders: CatalogOption[];
+  bodyTypes: CatalogOption[];
+  skinTones: CatalogOption[];
+  hairStyles: CatalogOption[];
+  hairColors: CatalogOption[];
+  defaults: {
+    gender: AvatarGender;
+    bodyType: string;
+    skinTone: string;
+    hairStyle: string;
+    hairColor: string;
+  };
+}
+
+export interface AvatarRecord {
+  id: string;
+  user_id: string;
+  gender: AvatarGender;
+  height_cm: number;
+  weight_kg: number;
+  chest_cm: number | null;
+  waist_cm: number | null;
+  hips_cm: number | null;
+  body_type: string;
+  skin_tone: string;
+  hair_style: string;
+  hair_color: string;
+  base_asset_key: string;
+  base_image_path: string;
+  created_at: string;
+}
+
+export interface AvatarWithPreview extends AvatarRecord {
+  preview_image_path: string;
+  imageUrl: string | null;
+  isPlaceholder: boolean;
+}
+
+export interface AvatarPreviewResponse {
+  assetKey: string;
+  baseImagePath: string;
+  previewImagePath: string;
+  imageUrl: string | null;
+  isPlaceholder: boolean;
+  fallbackTier: AvatarFallbackTier;
+  suggestedBodyType?: string;
+}
+
+export interface AvatarCreateInput {
+  gender: AvatarGender;
+  heightCm: number;
+  weightKg: number;
+  chestCm?: number | null;
+  waistCm?: number | null;
+  hipsCm?: number | null;
+  bodyType: string;
+  skinTone: string;
+  hairStyle?: string;
+  hairColor?: string;
+}
+
+export type AvatarUpdateInput = Partial<AvatarCreateInput>;

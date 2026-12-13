@@ -16,6 +16,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "assets:sync": "npm --workspace=server run assets:sync",
     "test": "npm --workspace=server run test"
   },
   "devDependencies": {
