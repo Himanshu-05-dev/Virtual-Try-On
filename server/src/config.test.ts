@@ -27,9 +27,11 @@ describe('parseConfig', () => {
     expect(cfg.NODE_ENV).toBe('development');
     expect(cfg.SUPABASE_PUBLISHABLE_KEY).toBe('sb_publishable_example');
     expect(cfg.SUPABASE_SECRET_KEY).toBe('sb_secret_example');
+    expect(cfg.TRYON_ENABLED).toBe(true);
     expect(cfg.TRYON_PROVIDER).toBe('mock');
     expect(cfg.MOCK_FAIL_RATE).toBe(0);
     expect(cfg.MOCK_DELAY_MS).toBe(1500);
+    expect(cfg.WORKER_CONCURRENCY).toBe(2);
     expect(cfg.HF_SPACE_ID).toBe('yisol/IDM-VTON');
     expect(cfg.DAILY_TRYON_LIMIT).toBe(10);
     expect(cfg.MAX_CLOTHING_ITEMS_PER_OUTFIT).toBe(3);
@@ -69,9 +71,15 @@ describe('parseConfig', () => {
     ).toThrowError(/REDIS_URL/);
   });
 
-  it('rejects out-of-range MOCK_FAIL_RATE', () => {
+  it('rejects out-of-range MOCK_FAIL_RATE and parses TRYON_ENABLED', () => {
     expect(() => parseConfig({ ...validPublishableEnv, MOCK_FAIL_RATE: '1.5' })).toThrowError(
       /MOCK_FAIL_RATE/,
     );
+    expect(parseConfig({ ...validPublishableEnv, TRYON_ENABLED: 'false' }).TRYON_ENABLED).toBe(
+      false,
+    );
+    expect(
+      parseConfig({ ...validPublishableEnv, WORKER_CONCURRENCY: '3' }).WORKER_CONCURRENCY,
+    ).toBe(3);
   });
 });

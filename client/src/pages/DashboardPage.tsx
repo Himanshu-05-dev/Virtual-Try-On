@@ -8,6 +8,7 @@ import {
 } from '@tryon/shared';
 import { AvatarCustomizer } from '../components/AvatarCustomizer';
 import { AvatarPreview } from '../components/AvatarPreview';
+import { OutfitTester } from '../components/OutfitTester';
 import { useAuth } from '../context/auth-context';
 import { API_URL } from '../lib/api';
 import {
@@ -228,6 +229,8 @@ export function DashboardPage() {
                 </div>
               )}
             </section>
+
+            <OutfitTester avatars={avatars} />
           </>
         )}
 

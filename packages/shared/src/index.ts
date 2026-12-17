@@ -119,3 +119,89 @@ export interface OutfitStep {
   productId: string;
   cacheKey: string;
 }
+
+export interface ProductSummary {
+  id: string;
+  title: string | null;
+  category: ProductCategory;
+  source_url: string;
+  image_path: string;
+  image_hash: string;
+  imageUrl: string | null;
+  created_at: string;
+}
+
+export interface OutfitRecord {
+  id: string;
+  user_id: string;
+  avatar_id: string;
+  slots: Slots;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RenderJobResponse {
+  jobId: string;
+  deduped: boolean;
+}
+
+export type RenderJobStatus = 'queued' | 'running' | 'done' | 'failed' | 'cancelled';
+
+export interface RenderStepSnapshot {
+  index: number;
+  slot: SlotName;
+  kind: OutfitStepKind;
+  productId: string;
+  cacheKey: string;
+  status: 'pending' | 'running' | 'done' | 'failed';
+  cached: boolean;
+  skipped?: boolean;
+  message?: string;
+  imageUrl: string | null;
+  error?: string;
+}
+
+export interface RenderJobSnapshot {
+  jobId: string;
+  outfitId: string;
+  status: RenderJobStatus;
+  totalSteps: number;
+  steps: RenderStepSnapshot[];
+  finalImageUrl: string | null;
+  error?: string;
+  lastSeq: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type RenderEvent =
+  | { seq: number; type: 'job_started'; total: number }
+  | { seq: number; type: 'step_started'; index: number; slot: SlotName }
+  | {
+      seq: number;
+      type: 'step_done';
+      index: number;
+      slot: SlotName;
+      imageUrl: string | null;
+      cached: boolean;
+      skipped?: boolean;
+      message?: string;
+    }
+  | {
+      seq: number;
+      type: 'step_failed';
+      index: number;
+      slot: SlotName;
+      code: string;
+      retryable: boolean;
+      message: string;
+    }
+  | { seq: number; type: 'job_done'; imageUrl: string | null }
+  | { seq: number; type: 'job_cancelled'; message: string };
+
+export interface UsageSummary {
+  usedToday: number;
+  dailyLimit: number;
+  remaining: number;
+  resetsAt: string;
+}

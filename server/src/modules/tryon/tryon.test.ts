@@ -40,9 +40,9 @@ describe('tryon factory & slot mapping', () => {
 });
 
 describe('MockTryOnProvider', () => {
-  it('draws a visible MOCK overlay onto the person image buffer and preserves dimensions', async () => {
-    const personImage = await createSamplePng(240, 320, 220, 220, 220);
-    const garmentImage = await createSamplePng(200, 200, 40, 80, 160);
+  it('draws a visible MOCK overlay onto a 768x1024 person image and outputs WebP', async () => {
+    const personImage = await createSamplePng(768, 1024, 220, 220, 220);
+    const garmentImage = await createSamplePng(768, 1024, 40, 80, 160);
 
     const provider = new MockTryOnProvider({ delayMs: 0, failRate: 0 });
     const result = await provider.tryOn({
@@ -53,15 +53,15 @@ describe('MockTryOnProvider', () => {
       category: 'upper_body',
     });
 
-    expect(result.mimeType).toBe('image/png');
+    expect(result.mimeType).toBe('image/webp');
     expect(result.costUsd).toBe(0);
     expect(result.durationMs).toBeGreaterThanOrEqual(0);
     expect(Buffer.compare(result.imageBuffer, personImage)).not.toBe(0);
 
     const meta = await sharp(result.imageBuffer).metadata();
-    expect(meta.format).toBe('png');
-    expect(meta.width).toBe(240);
-    expect(meta.height).toBe(320);
+    expect(meta.format).toBe('webp');
+    expect(meta.width).toBe(768);
+    expect(meta.height).toBe(1024);
   });
 
   it('throws retryable PROVIDER_DOWN TryOnError when failRate triggers', async () => {

@@ -17,3 +17,17 @@ export {
   type CacheKeyInput,
   type ChainProduct,
 } from './chain.js';
+export {
+  OutfitHttpError,
+  createOutfit,
+  createSupabaseOutfitClient,
+  getOutfit,
+  listOutfits,
+  removeOutfitSlot,
+  requestOutfitRender,
+  setOutfitSlot,
+  type OutfitClient,
+  type OutfitQueryResult,
+  type RequestOutfitRenderParams,
+} from './outfit.service.js';
+export { createOutfitRouter, type OutfitRouterOptions } from './outfit.routes.js';

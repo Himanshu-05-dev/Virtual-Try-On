@@ -101,12 +101,12 @@ export class MockTryOnProvider implements TryOnProvider {
           left: Math.round((width - bannerWidth) / 2),
         },
       ])
-      .png()
+      .webp({ quality: 85 })
       .toBuffer();
 
     return {
       imageBuffer,
-      mimeType: 'image/png',
+      mimeType: 'image/webp',
       durationMs: Math.max(0, Date.now() - startedAt),
       costUsd: 0,
       providerMeta: {

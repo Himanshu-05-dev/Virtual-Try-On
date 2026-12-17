@@ -4,31 +4,70 @@ import { Worker } from 'bullmq';
 import { getConfig } from './config.js';
 import { logger } from './lib/logger.js';
 import { createBullMQConnection } from './lib/redis.js';
+import { createSupabaseAdmin } from './lib/supabase.js';
+import { getProvider } from './modules/tryon/index.js';
+import { createSupabaseUsageClient } from './modules/users/index.js';
+import {
+  OUTFIT_RENDER_QUEUE_NAME,
+  createRedisRenderStore,
+  createSupabaseRenderAdapters,
+  processRenderJob,
+  type RenderJobData,
+} from './queue/index.js';
 
 async function main(): Promise<void> {
   const config = getConfig();
-  const connection = createBullMQConnection(config.REDIS_URL);
+  const workerConnection = createBullMQConnection(config.REDIS_URL);
+  const stateConnection = createBullMQConnection(config.REDIS_URL);
+  const supabaseAdmin = createSupabaseAdmin(config.SUPABASE_URL, config.SUPABASE_SECRET_KEY);
 
-  const worker = new Worker(
-    'outfit-render',
-    async () => {
-      // Phase 0A placeholder: try-on jobs are implemented in Phase 3.
+  const renderStore = createRedisRenderStore(stateConnection);
+  const { storage, db } = createSupabaseRenderAdapters(supabaseAdmin);
+  const usageClient = createSupabaseUsageClient(supabaseAdmin);
+
+  const worker = new Worker<RenderJobData>(
+    OUTFIT_RENDER_QUEUE_NAME,
+    async (job) => {
+      await processRenderJob(job.data, {
+        store: renderStore,
+        storage,
+        db,
+        usageClient,
+        getProvider: () =>
+          getProvider({
+            providerName: job.data.providerName,
+            mockFailRate: config.MOCK_FAIL_RATE,
+            mockDelayMs: config.MOCK_DELAY_MS,
+          }),
+        dailyLimit: config.DAILY_TRYON_LIMIT,
+        isTryonEnabled: () => config.TRYON_ENABLED,
+      });
     },
-    { connection },
+    {
+      connection: workerConnection,
+      concurrency: config.WORKER_CONCURRENCY,
+      lockDuration: 60000,
+      stalledInterval: 30000,
+    },
   );
 
   worker.on('error', (err) => {
     logger.error({ err: err.message }, 'BullMQ worker error');
   });
 
+  worker.on('failed', (job, err) => {
+    logger.error({ jobId: job?.id, err: err.message }, 'BullMQ render job failed unexpectedly');
+  });
+
   worker.on('ready', () => {
-    logger.info('worker started');
+    logger.info({ concurrency: config.WORKER_CONCURRENCY }, 'worker started');
   });
 
   const shutdown = async (signal: string): Promise<void> => {
     logger.info({ signal }, 'Shutting down worker');
     await worker.close();
-    await connection.quit().catch(() => undefined);
+    await workerConnection.quit().catch(() => undefined);
+    await stateConnection.quit().catch(() => undefined);
     process.exit(0);
   };
 

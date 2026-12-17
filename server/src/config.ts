@@ -7,6 +7,18 @@ import { DEFAULT_CONSENT_POLICY_VERSION } from '@tryon/shared';
 const emptyToUndefined = (val: unknown): unknown =>
   typeof val === 'string' && val.trim() === '' ? undefined : val;
 
+const optionalBooleanString = z.preprocess((val) => {
+  const cleaned = emptyToUndefined(val);
+  if (cleaned === undefined) return undefined;
+  if (typeof cleaned === 'boolean') return cleaned;
+  if (typeof cleaned === 'string') {
+    const lower = cleaned.trim().toLowerCase();
+    if (lower === 'true' || lower === '1') return true;
+    if (lower === 'false' || lower === '0') return false;
+  }
+  return cleaned;
+}, z.boolean().default(true));
+
 const optionalNonEmptyString = z.preprocess(emptyToUndefined, z.string().min(1).optional());
 
 const envSchema = z
@@ -35,6 +47,7 @@ const envSchema = z
       emptyToUndefined,
       z.enum(['development', 'test', 'production']).default('development'),
     ),
+    TRYON_ENABLED: optionalBooleanString,
     TRYON_PROVIDER: z.preprocess(
       emptyToUndefined,
       z.enum(['mock', 'huggingface', 'replicate']).default('mock'),
@@ -43,6 +56,10 @@ const envSchema = z
     MOCK_DELAY_MS: z.preprocess(
       emptyToUndefined,
       z.coerce.number().int().min(0).max(60000).default(1500),
+    ),
+    WORKER_CONCURRENCY: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(1).max(10).default(2),
     ),
     HF_SPACE_ID: z.preprocess(emptyToUndefined, z.string().min(1).default('yisol/IDM-VTON')),
     REPLICATE_API_TOKEN: z.preprocess(emptyToUndefined, z.string().optional()),
