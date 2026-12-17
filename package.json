@@ -17,6 +17,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "assets:sync": "npm --workspace=server run assets:sync",
+    "seed:dev": "npm --workspace=server run seed:dev --",
     "test": "npm --workspace=server run test"
   },
   "devDependencies": {

@@ -103,3 +103,19 @@ export interface AvatarCreateInput {
 }
 
 export type AvatarUpdateInput = Partial<AvatarCreateInput>;
+
+export type ClothingSlotName = 'top' | 'bottom' | 'dress' | 'outer';
+export type AccessorySlotName = 'feet' | 'eyes' | 'ears';
+export type SlotName = ClothingSlotName | AccessorySlotName;
+export type ProductCategory = SlotName;
+export type Slots = Partial<Record<SlotName, string | null>>;
+export type OutfitStepKind = 'ai' | 'overlay';
+export type TryOnCategory = 'upper_body' | 'lower_body' | 'dress';
+
+export interface OutfitStep {
+  index: number;
+  slot: SlotName;
+  kind: OutfitStepKind;
+  productId: string;
+  cacheKey: string;
+}

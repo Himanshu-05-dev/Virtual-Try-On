@@ -14,8 +14,10 @@ Location: `server/src/modules/tryon/`
 export type TryOnCategory = 'upper_body' | 'lower_body' | 'dress';
 
 export interface TryOnInput {
-  personImageUrl: string;     // avatar or previous step result
-  garmentImageUrl: string;
+  personImage: Buffer;        // avatar or previous step result (bytes, not signed URLs per 00-decisions.md X10)
+  personMimeType: string;
+  garmentImage: Buffer;
+  garmentMimeType: string;
   category: TryOnCategory;
   garmentDescription?: string;
   seed?: number;

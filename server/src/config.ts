@@ -39,6 +39,11 @@ const envSchema = z
       emptyToUndefined,
       z.enum(['mock', 'huggingface', 'replicate']).default('mock'),
     ),
+    MOCK_FAIL_RATE: z.preprocess(emptyToUndefined, z.coerce.number().min(0).max(1).default(0)),
+    MOCK_DELAY_MS: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(0).max(60000).default(1500),
+    ),
     HF_SPACE_ID: z.preprocess(emptyToUndefined, z.string().min(1).default('yisol/IDM-VTON')),
     REPLICATE_API_TOKEN: z.preprocess(emptyToUndefined, z.string().optional()),
     DAILY_TRYON_LIMIT: z.preprocess(

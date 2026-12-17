@@ -39,6 +39,41 @@ export function createSupabaseUserClient(
   });
 }
 
+export function assertUserStoragePath(userId: string, objectPath: string): string {
+  const expectedPrefix = `${userId}/`;
+  if (!objectPath.startsWith(expectedPrefix) || objectPath.length <= expectedPrefix.length) {
+    throw new Error(`Invalid storage object path: must be scoped under ${expectedPrefix}`);
+  }
+  const rest = objectPath.slice(expectedPrefix.length);
+  if (rest.includes('..')) {
+    throw new Error('Invalid storage object path: path traversal is not allowed');
+  }
+  return objectPath;
+}
+
+export async function createUserScopedSignedUrl(
+  supabase: SupabaseClient,
+  bucket: 'products' | 'results',
+  userId: string,
+  objectPath: string,
+  expiresInSeconds = 3600,
+): Promise<string | null> {
+  const verifiedPath = assertUserStoragePath(userId, objectPath);
+  const { data, error } = await supabase.storage
+    .from(bucket)
+    .createSignedUrl(verifiedPath, expiresInSeconds);
+
+  if (error || !data?.signedUrl) {
+    logger.warn(
+      { bucket, userId, err: error?.message ?? 'missing signedUrl' },
+      'Failed to create user-scoped signed URL',
+    );
+    return null;
+  }
+
+  return data.signedUrl;
+}
+
 export async function checkDbHealth(client: SupabaseClient): Promise<boolean> {
   let timer: NodeJS.Timeout | undefined;
   try {

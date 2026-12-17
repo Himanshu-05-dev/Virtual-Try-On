@@ -406,6 +406,9 @@ export function AvatarCustomizer({
               />
             </label>
           </div>
+          <p className="-mt-3 text-[11px] text-slate-400">
+            Used for size suggestions. The preview image does not change.
+          </p>
 
           {/* Optional measurements */}
           <div>

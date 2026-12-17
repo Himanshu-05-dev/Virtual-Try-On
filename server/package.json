@@ -10,6 +10,7 @@
     "start:api": "node dist/api.js",
     "start:worker": "node dist/worker.js",
     "assets:sync": "tsx src/scripts/sync-avatar-assets.ts",
+    "seed:dev": "tsx src/scripts/seed-dev-products.ts",
     "test": "vitest run"
   },
   "dependencies": {
